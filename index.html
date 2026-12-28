@@ -1,0 +1,73 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escritório virtual · Visita 3D</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#213e33;font:16px system-ui}canvas{display:block;touch-action:none;width:100%;height:100dvh}header{position:absolute;top:20px;left:24px;pointer-events:none}h1{font-size:clamp(20px,4vw,32px);margin:0}p{margin:6px 0}footer{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:8px}button{border:1px solid #baccc1;border-radius:30px;background:#fffcf5;padding:10px 15px;color:inherit;font:inherit}#erro{position:absolute;top:40%;width:100%;text-align:center}html,body{height:100%;overflow:hidden}#cena{position:fixed;inset:0;display:grid;place-items:center}#cena canvas{position:absolute;inset:0;width:100%;height:100%}header,footer,#erro{z-index:1}footer{bottom:max(24px,env(safe-area-inset-bottom))}#erro{top:auto;bottom:24px;margin:0;padding:0 20px}footer[hidden]{display:none}.action{position:fixed;z-index:2;cursor:pointer;background:#203e33;color:#fffdf4;border-color:#35594b;box-shadow:0 6px 18px #16332936;font-weight:650}.entrada{transform:translate(-50%,-50%);white-space:nowrap}.entrada span{display:block;color:#cbe6d6;font-size:.75em;font-weight:500}#sair{left:50%;transform:translateX(-50%);bottom:calc(max(24px,env(safe-area-inset-bottom)) + 58px)}button{cursor:pointer}header{right:16px}header p{font-size:14px}
+body[data-blue]{background:#e8eef6;color:#152c48}
+#radar{position:fixed;z-index:4;right:24px;top:50%;transform:translateY(-50%);width:min(392px,40vw);max-height:calc(100dvh - 56px);padding:24px;overflow:auto;border-radius:23px;border:1px solid #344657;color:#eef7ff;background:#111e31;box-shadow:0 24px 70px #101a3d55;font:15px system-ui}
+#radar h2{font-size:clamp(22px,3.1vw,32px);letter-spacing:-.045em;line-height:1.06;margin:3px 0 10px}
+#radar p{margin:0;color:#bbcce0;line-height:1.45}
+.radar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.radar-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#92dfff;font-weight:750;margin-bottom:8px!important}
+#radar-close{border:1px solid #39516b;background:#182941;color:#eaf4ff;font-size:22px;line-height:1;padding:8px 11px}
+.radar-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 10px;padding:12px 0;border-top:1px solid #304054;border-bottom:1px solid #304054;font-size:13px}
+#radar-time{color:#92dfff}
+#radar-ranking{margin:0;padding:0;list-style:none;counter-reset:trend}
+#radar-ranking li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #304054;counter-increment:trend}
+#radar-ranking li::before{content:counter(trend,decimal-leading-zero);font:600 12px system-ui;color:#82d7f9}
+.radar-title{color:#f0f7ff;overflow-wrap:anywhere}
+.radar-volume{font-size:13px;color:#92dfff}
+#radar-feedback{padding:11px 0}
+#radar-source{display:inline-block;margin-top:11px;color:#a9e8ff;font-weight:650;text-underline-offset:4px}
+#radar-open{position:fixed;z-index:2;top:0;left:0;transform-origin:0 0;width:300px;height:272px;border:0;border-radius:4px;background:#122a40;color:#edfaff;padding:15px 16px;text-align:left;box-shadow:inset 0 0 0 2px #50a6cc;cursor:pointer;touch-action:manipulation}
+#radar-open::before{content:"";position:absolute;inset:-35px}
+#radar-open:focus-visible{outline:6px solid #91e5ff}
+.monitor-head{font-size:23px;font-weight:780;line-height:1.1;display:block}
+.monitor-subtitle{display:block;color:#9bdef1;font-size:14px;margin:4px 0 9px}
+#monitor-ranking{display:grid;gap:2px}
+.monitor-row{display:grid;grid-template-columns:23px minmax(0,1fr) auto;gap:4px;font-size:14px;line-height:1.16}
+.monitor-row span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.monitor-row span:first-child,.monitor-row span:last-child{color:#9bdef1}
+#monitor-feedback{display:block;color:#b9d7e8;font-size:16px;line-height:1.35}
+.monitor-action{position:absolute;right:16px;bottom:10px;color:#9bdef1;font-size:14px}
+#radar-feed{display:none}
+@media(max-width:750px){
+ #radar{top:auto;right:10px;left:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 97px);transform:none;width:auto;max-height:46dvh;padding:17px;border-radius:19px}
+ .entrada{font-size:14px;padding:7px 11px}
+ .entrada span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #radar h2{font-size:24px}
+ .radar-meta{margin:12px 0 6px;padding:9px 0}
+}
+
+#monitor-actions{position:fixed;z-index:3;bottom:max(34px,calc(env(safe-area-inset-bottom) + 18px));left:50%;transform:translateX(-50%);width:min(94vw,490px);display:flex;align-items:center;justify-content:center;gap:8px}
+#monitor-actions[hidden]{display:none}
+#monitor-actions button{padding:10px 13px;font-size:14px;background:#142e46;color:#edf9ff;border-color:#426780;font-weight:650;white-space:normal}
+#monitor-actions #open-ranking{background:#c5edff;color:#12324a}
+#radar-open[aria-disabled=true]{cursor:default}
+</style>
+<main id="cena"></main>
+<header><h1 id="titulo">Escritório virtual</h1><p id="gestos" hidden></p></header>
+<p id="erro" role="status">Carregando a visita 3D…</p>
+<button id="entrada-1" class="action entrada" hidden>1º andar <span>Entrar no escritório</span></button>
+<button id="entrada-2" class="action entrada" hidden>2º andar <span>Entrar no escritório</span></button>
+<button id="sair" class="action" hidden>Voltar ao prédio</button>
+<button id="radar-open" hidden aria-label="Aproximar monitor de tendências" aria-controls="radar" aria-expanded="false">
+ <span class="monitor-head">Radar de tendências</span><span class="monitor-subtitle">Brasil · últimos 7 dias</span>
+ <span id="monitor-ranking" aria-hidden="true"></span><span id="monitor-feedback" aria-hidden="true"></span>
+ <span class="monitor-action">Toque para aproximar</span>
+</button>
+<div id="monitor-actions" hidden>
+ <button id="leave-monitor" type="button">Voltar à sala</button>
+ <button id="open-ranking" type="button" aria-controls="radar">Abrir ranking de tendências</button>
+</div>
+<aside id="radar" aria-labelledby="radar-title" hidden>
+ <div class="radar-head">
+  <div><p class="radar-kicker">Robô azul · Brasil</p><h2 id="radar-title">Radar de tendências</h2></div>
+  <button id="radar-close" type="button" aria-label="Fechar painel de tendências">×</button>
+ </div>
+ <p>Buscas em alta sobre produtos no Brasil nos últimos 7 dias, ordenadas pelo volume aproximado de pesquisas.</p>
+ <div class="radar-meta"><span>Até 10 resultados</span><time id="radar-time">Aguardando consulta</time></div>
+ <p id="radar-feedback" role="status"></p>
+ <ol id="radar-ranking"></ol>
+ <a id="radar-source" href="https://trends.google.com/trending?geo=BR&amp;hl=pt-BR&amp;hours=168" target="_blank" rel="noopener">Ver Google Trends Brasil</a>
+</aside>
+<footer hidden><button id="menos" aria-label="Afastar">−</button><button id="reset">Vista inicial</button><button id="mais" aria-label="Aproximar">+</button></footer>
+<script src="./vendor/three.min.js"></script>
+<script src="./office.js"></script></html>
