@@ -21,6 +21,13 @@ footer{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;tran
 #radar-open{position:fixed;z-index:2;top:0;left:0;transform-origin:0 0;width:300px;height:172px;border:0;border-radius:3px;color:#e5f6f5;background:#172e3a;padding:12px 13px;text-align:left;box-shadow:inset 0 0 0 2px #548c9e;overflow:hidden;touch-action:manipulation}.monitor-head{font-size:17px;font-weight:750;display:block;line-height:1.1}.monitor-subtitle{display:block;font-size:11px;color:#8dd7d3;margin:3px 0 7px}#monitor-ranking{display:grid;gap:2px}.monitor-row{display:grid;grid-template-columns:17px minmax(0,1fr) auto;gap:4px;font-size:9px;line-height:1.15}.monitor-row span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.monitor-row span:first-child,.monitor-row span:last-child{color:#8dd7d3}#monitor-feedback{font-size:12px;color:#b4d5d6;display:block}.monitor-action{position:absolute;right:13px;bottom:7px;font-size:10px;color:#8dd7d3}
 #monitor-actions{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:6;width:max-content;max-width:94vw}#monitor-actions button{padding:12px 16px;min-height:43px;border:0;border-radius:12px;background:#fbfaf6;box-shadow:0 3px 15px #314d4030;font-weight:700}#monitor-actions #open-ranking{background:#315952;color:#fff}
 @media(max-width:750px){.hud{top:max(9px,env(safe-area-inset-top));left:10px;right:10px;gap:6px;align-items:flex-start}.logo{width:36px;height:36px;border-radius:11px;font-size:16px}.brand{gap:6px}.brand strong{font-size:16px}.brand span{font-size:10px}.nav{gap:1px;padding:3px;border-radius:12px}.nav button{padding:8px 8px;font-size:11px;border-radius:9px}.panel{top:60px;left:10px;width:176px;padding:11px;border-radius:13px}.agent{gap:7px}.avatar{width:32px;height:32px;font-size:17px;border-radius:9px}.agent b{font-size:12px}.agent small{font-size:10px}.panel p{display:none}.panel button{margin-top:8px;padding:8px;font-size:11px}#scene-label{left:12px;bottom:max(75px,calc(env(safe-area-inset-bottom) + 57px));font-size:10px}#scene-label b{font-size:13px}#gestos{display:none}footer{bottom:max(13px,env(safe-area-inset-bottom))}#radar{top:auto;bottom:max(13px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:64dvh;padding:17px}#radar h2{font-size:22px}#monitor-actions button{font-size:12px;padding:11px}}
+/* Ten compact entries fit entirely within the 3D monitor. */
+#radar-open{padding:9px 12px}
+.monitor-head{font-size:16px;line-height:1.05}
+.monitor-subtitle{font-size:10px;margin:2px 0 4px}
+#monitor-ranking{gap:1px}
+.monitor-row{font-size:8.6px;line-height:1.05}
+#monitor-ranking:not(:empty)~.monitor-action{display:none}
 </style>
 </head>
 <body>
