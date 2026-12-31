@@ -28,18 +28,33 @@ footer{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;tran
 #monitor-ranking{gap:1px}
 .monitor-row{font-size:8.6px;line-height:1.05}
 #monitor-ranking:not(:empty)~.monitor-action{display:none}
+
+.panel .secondary{margin-top:6px;background:#e4ebe3;color:#315952;border:1px solid #d6e0d6}
+#staff-labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.staff-chip{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:1px solid #ffffffb0;background:#fbfaf1ef;box-shadow:0 2px 5px #17382c29;border-radius:6px;color:#31534f;font-size:10px;font-weight:750;padding:3px 6px;white-space:nowrap;display:flex;align-items:center;gap:4px;line-height:1.15;transition:background .12s}
+.staff-chip .staff-color{width:7px;height:7px;border-radius:50%;border:1px solid #233c4036;display:inline-block}
+.staff-chip.selected{background:#315952;color:white;border-color:#fbfaf6}
+#team-panel{position:fixed;top:84px;right:22px;bottom:22px;width:min(348px,calc(100vw - 44px));border:1px solid white;border-radius:20px;background:#fbfaf6f5;box-shadow:0 18px 60px #29493b36;z-index:8;overflow:auto;padding:19px}
+.team-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.team-heading small{font-size:11px;letter-spacing:.12em;font-weight:750;color:#658c81}.team-heading h2{font-size:25px;line-height:1.1;letter-spacing:-.7px;margin:4px 0 0}.team-heading button{width:34px;height:34px;border:0;background:#e7ebe3;border-radius:10px;font-size:23px}
+#team-panel p{font-size:12px;color:#687872;line-height:1.45;margin:12px 0 15px}.team-group-title{font-size:11px;color:#658279;text-transform:uppercase;letter-spacing:.09em;font-weight:750;margin:15px 0 6px}.team-person{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid #e1e5dc;padding:10px 0;font-size:12px}.team-person:hover{background:#eaf0e8}.team-dot{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:#304b48;flex-shrink:0}.team-person strong{display:block;font-size:13px}.team-person small{display:block;color:#687872;margin-top:2px}.team-chev{margin-left:auto;color:#7a9285;font-size:18px}
+@media(max-width:750px){.nav button{padding:8px 7px;font-size:10.5px}.staff-chip{font-size:8px;padding:2px 4px;gap:3px;border-radius:5px}.staff-chip .staff-color{width:6px;height:6px}#team-panel{top:auto;bottom:max(13px,env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:65dvh;padding:15px}.panel .secondary{margin-top:5px}footer{gap:2px}footer button{min-width:35px}}
+@media(max-width:370px){.brand span{display:none}.brand strong{font-size:14px}.nav button{padding:8px 6px;font-size:10px}}
+
 </style>
 </head>
 <body>
 <main id="cena" aria-label="Cenário tridimensional interativo"></main>
-<div class="hud"><div class="brand"><div class="logo" aria-hidden="true">AB.</div><div><strong>ABS Jr.</strong><span>Escritório virtual</span></div></div><nav class="nav" aria-label="Localização"><button data-view="city">Cidade</button><button data-view="one" class="active">1º andar</button><button data-view="two">2º andar</button></nav></div>
-<aside id="agent-panel" class="panel"><div class="agent"><div class="avatar" id="avatar">◉</div><div><b id="agent-name">Pesquisador</b><small id="agent-status"><span class="dot"></span>Radar científico</small></div></div><p id="agent-description">Publicações recentes de odontologia, com acesso às fontes.</p><button id="inspect">Ver monitor</button></aside>
+<div class="hud"><div class="brand"><div class="logo" aria-hidden="true">AB.</div><div><strong>ABS Jr.</strong><span>Escritório virtual</span></div></div><nav class="nav" aria-label="Localização"><button data-view="city">Cidade</button><button data-view="lobby">Térreo</button><button data-view="one" class="active">1º andar</button><button data-view="two">2º andar</button></nav></div>
+<aside id="agent-panel" class="panel"><div class="agent"><div class="avatar" id="avatar">◉</div><div><b id="agent-name">Pesquisador</b><small id="agent-status"><span class="dot"></span>Radar científico</small></div></div><p id="agent-description">Publicações recentes de odontologia, com acesso às fontes.</p><button id="inspect">Ver monitor</button><button id="team-open" class="secondary">Equipe</button></aside>
+<div id="staff-labels" aria-label="Identificação dos colaboradores"></div>
+<aside id="team-panel" hidden aria-labelledby="team-title"><div class="team-heading"><div><small>ABS Jr.</small><h2 id="team-title">Equipe</h2></div><button id="team-close" aria-label="Fechar equipe">×</button></div><p>Selecione um colaborador para localizá-lo e consultar sua função.</p><div id="team-list"></div></aside>
 <p id="erro" role="status">Carregando escritório…</p>
 <div id="scene-label"><b id="titulo">Centro de pesquisa</b><span id="floor-caption">1º andar · ABS Jr.</span></div>
 <p id="gestos">Arraste para girar · Pinça para aproximar</p>
 <button id="radar-open" hidden aria-label="Aproximar monitor de pesquisas" aria-controls="radar" aria-expanded="false"><span class="monitor-head">Radar odontológico</span><span class="monitor-subtitle">Europe PMC · últimos 30 dias</span><span id="monitor-ranking" aria-hidden="true"></span><span id="monitor-feedback" aria-hidden="true"></span><span class="monitor-action">Toque para aproximar</span></button>
 <div id="monitor-actions" hidden><button id="leave-monitor" type="button">Voltar à sala</button><button id="open-ranking" type="button">Abrir pesquisas odontológicas</button></div>
 <aside id="radar" aria-labelledby="radar-title" hidden><div class="radar-head"><div><p class="radar-kicker">Robô azul · Pesquisador</p><h2 id="radar-title">Radar odontológico</h2></div><button id="radar-close" type="button" aria-label="Fechar painel de pesquisas">×</button></div><p>Publicações recentes de odontologia na Europe PMC, ordenadas por data. São sinais de pesquisa, não um ranking de eficácia ou popularidade.</p><div class="radar-meta"><span>Até 10 resultados</span><time id="radar-time">Aguardando consulta</time></div><p id="radar-feedback" role="status"></p><ol id="radar-ranking"></ol><a id="radar-source" href="https://europepmc.org/" target="_blank" rel="noopener">Consultar Europe PMC</a></aside>
-<footer aria-label="Câmera"><button id="menos" aria-label="Afastar">−</button><button id="reset">Vista inicial</button><button id="mais" aria-label="Aproximar">+</button><div class="sep"></div><button id="rotate" aria-label="Girar câmera">↻</button></footer>
-<script src="../vendor/three.min.js"></script><script src="simulator.js?v=2"></script>
+<footer aria-label="Câmera"><button id="menos" aria-label="Afastar">−</button><button id="reset">Vista inicial</button><button id="mais" aria-label="Aproximar">+</button><div class="sep"></div><button id="rotate" aria-label="Girar câmera">↻</button><div class="sep"></div><button id="pause" aria-label="Pausar movimento" aria-pressed="false">Ⅱ</button></footer>
+<script src="../vendor/three.min.js"></script><script src="simulator.js?v=3"></script>
 </body></html>
+
