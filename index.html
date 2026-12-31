@@ -49,24 +49,24 @@ body[data-blue]{background:#e8eef6;color:#152c48}
 <button id="entrada-2" class="action entrada" hidden>2º andar <span>Entrar no escritório</span></button>
 <button id="sair" class="action" hidden>Voltar ao prédio</button>
 <button id="radar-open" hidden aria-label="Aproximar monitor de tendências" aria-controls="radar" aria-expanded="false">
- <span class="monitor-head">Radar de tendências</span><span class="monitor-subtitle">Brasil · últimos 7 dias</span>
+ <span class="monitor-head">Radar odontológico</span><span class="monitor-subtitle">Mundo · últimos 30 dias</span>
  <span id="monitor-ranking" aria-hidden="true"></span><span id="monitor-feedback" aria-hidden="true"></span>
  <span class="monitor-action">Toque para aproximar</span>
 </button>
 <div id="monitor-actions" hidden>
  <button id="leave-monitor" type="button">Voltar à sala</button>
- <button id="open-ranking" type="button" aria-controls="radar">Abrir ranking de tendências</button>
+ <button id="open-ranking" type="button" aria-controls="radar">Abrir pesquisas odontológicas</button>
 </div>
 <aside id="radar" aria-labelledby="radar-title" hidden>
  <div class="radar-head">
-  <div><p class="radar-kicker">Robô azul · Brasil</p><h2 id="radar-title">Radar de tendências</h2></div>
+  <div><p class="radar-kicker">Robô azul · Pesquisador</p><h2 id="radar-title">Radar odontológico</h2></div>
   <button id="radar-close" type="button" aria-label="Fechar painel de tendências">×</button>
  </div>
- <p>Buscas em alta sobre produtos no Brasil nos últimos 7 dias, ordenadas pelo volume aproximado de pesquisas.</p>
+ <p>Publicações recentes de odontologia na Europe PMC, ordenadas por data. São sinais de pesquisa, não um ranking de eficácia ou popularidade.</p>
  <div class="radar-meta"><span>Até 10 resultados</span><time id="radar-time">Aguardando consulta</time></div>
  <p id="radar-feedback" role="status"></p>
  <ol id="radar-ranking"></ol>
- <a id="radar-source" href="https://trends.google.com/trending?geo=BR&amp;hl=pt-BR&amp;hours=168" target="_blank" rel="noopener">Ver Google Trends Brasil</a>
+ <a id="radar-source" href="https://europepmc.org/" target="_blank" rel="noopener">Consultar Europe PMC</a>
 </aside>
 <footer hidden><button id="menos" aria-label="Afastar">−</button><button id="reset">Vista inicial</button><button id="mais" aria-label="Aproximar">+</button></footer>
 <script src="./vendor/three.min.js"></script>
