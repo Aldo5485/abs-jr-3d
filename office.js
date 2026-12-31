@@ -487,9 +487,7 @@ function focusMonitor(enter){
  view.style.pointerEvents='none';
 }
 const refreshInterval=4*60*60*1000;
-const trendsUrl='https://trends.google.com/trending?geo=BR&hl=pt-BR&hours=168';
-const productTerms=/\b(?:celular|smartphone|iphone|ipad|macbook|notebook|tablet|smartwatch|fone|airpods|ps5|playstation|xbox|switch 2|placa de video|air fryer|geladeira|lavadora|aspirador|purificador|tenis|perfume|protetor solar|creatina|whey|ar condicionado|ventilador|kindle|televisao|smart tv|tv oled|tv qled|camera digital|console sony|panetone|chocotone|fiat argo|utv)\b/;
-const unrelatedTerms=/\b(?:status|xbox live|apple tv|tv globo|samsung electronics|claro tv|apresentador de televisao|tenis clube)\b/;
+const trendsUrl='https://www.ebi.ac.uk/europepmc/webservices/rest/search';
 let cachedTrends=null,trendRequest=null,trendTimer=null;
 const isBlueRoom=()=>mode==='office' && activeFloor.number===1;
 function trendMessage(message){
@@ -513,56 +511,49 @@ function displayTrends(snapshot){
  radarTime.textContent='Consulta às '+new Intl.DateTimeFormat('pt-BR',{
   timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'
  }).format(when);
- trendMessage(snapshot.items.length?'':'Nenhum produto em alta no recorte atual.');
+ trendMessage(snapshot.items.length?'':'Nenhum artigo encontrado no período.');
  for(const [i,item] of snapshot.items.entries()){
   const row=document.createElement('li'),label=document.createElement('span'),volume=document.createElement('span');
   label.className='radar-title';label.textContent=item.title;
   volume.className='radar-volume';volume.textContent=item.volume;
-  row.append(label,volume);radarRanking.append(row);
+  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.style.color='inherit';link.textContent=item.title;label.replaceChildren(link);row.append(label,volume);radarRanking.append(row);
   const miniRow=document.createElement('span'),index=document.createElement('span');
   miniRow.className='monitor-row';index.textContent=String(i+1).padStart(2,'0');
-  miniRow.append(index,label.cloneNode(true),volume.cloneNode(true));monitorRanking.append(miniRow);
+  miniRow.append(index,document.createTextNode(item.title),volume.cloneNode(true));monitorRanking.append(miniRow);
  }
 }
 async function readFeed(){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),12000);
+ const timeout=setTimeout(()=>controller.abort(),20000);
  try{
-  const response=await fetch(trendsUrl,{signal:controller.signal,credentials:'omit'});
-  if(!response.ok)throw new Error('Consulta indisponível');
-  return await response.text();
+ const since=new Date(Date.now()-30*86400000).toISOString().slice(0,10);
+ const query='(TITLE_ABS:dentistry OR TITLE_ABS:dental OR TITLE_ABS:orthodontics OR TITLE_ABS:periodontitis OR TITLE_ABS:endodontics OR TITLE_ABS:prosthodontics OR TITLE_ABS:implantology) AND FIRST_PDATE:['+since+' TO '+new Date().toISOString().slice(0,10)+']';
+ const params=new URLSearchParams({query,format:'json',pageSize:'50',sort:'FIRST_PDATE_D desc'});
+ const response=await fetch(trendsUrl+'?'+params,{signal:controller.signal,credentials:'omit'});
+ if(!response.ok)throw new Error('Consulta indisponível');
+ return await response.json();
  }finally{clearTimeout(timeout)}
 }
-function rankProducts(html){
- const doc=new DOMParser().parseFromString(html,'text/html');
- const script=Array.from(doc.scripts).find(node=>/AF_initDataCallback\(\{key: 'ds:0'/.test(node.textContent));
- const match=script?.textContent.match(/AF_initDataCallback\(\{key: 'ds:0', hash: '[^']+', data:(.*), sideChannel: /s);
- if(!match)throw new Error('Dados de tendências indisponíveis');
- const rows=JSON.parse(match[1])[1];
- if(!Array.isArray(rows) || rows.length===0)throw new Error('Dados de tendências inválidos');
- const found=new Map(),format=new Intl.NumberFormat('pt-BR');
- for(const [title,,,,,,score] of rows){
-  if(typeof title!=='string' || !Number.isFinite(score) || score<=0)continue;
-  const key=title.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/-/g,' ');
-  if(!productTerms.test(key) || unrelatedTerms.test(key) || (found.get(key)?.score??0)>=score)continue;
-  found.set(key,{title,score,volume:format.format(score)+'+'});
- }
- return [...found.values()].sort((a,b)=>b.score-a.score || a.title.localeCompare(b.title,'pt-BR')).slice(0,10);
+function rankProducts(data){
+ const rows=data?.resultList?.result;
+ if(!Array.isArray(rows))throw new Error('Resposta inválida');
+ const seen=new Set();
+ return rows.filter(r=>r.title && r.id && r.source && !seen.has(r.title) && seen.add(r.title)).slice(0,10).map(r=>({title:r.title,volume:r.firstPublicationDate||r.pubYear||'Artigo',url:'https://europepmc.org/article/'+encodeURIComponent(r.source)+'/'+encodeURIComponent(r.id)}));
 }
 async function updateTrends(){
  if(!isBlueRoom())return;
  clearTimeout(trendTimer);
  if(cachedTrends)displayTrends(cachedTrends);
  if(!cachedTrends || Date.now()-cachedTrends.time>=refreshInterval){
-  if(!cachedTrends)trendMessage('Consultando o Google Trends Brasil…');
+  if(!cachedTrends)trendMessage('Consultando literatura odontológica…');
   trendRequest??=readFeed().then(rankProducts).then(items=>({time:Date.now(),items}))
    .finally(()=>trendRequest=null);
   try{
    cachedTrends=await trendRequest;
    displayTrends(cachedTrends);
-   try{localStorage.setItem('office-blue-trends-week-v1',JSON.stringify(cachedTrends));}catch{}
+   try{localStorage.setItem('office-dental-research-v1',JSON.stringify(cachedTrends));}catch{}
   }catch{
-   trendMessage(cachedTrends?'Consulta indisponível. Exibindo a última leitura.':'Consulta automática indisponível neste site. Abra o Google Trends pelo link do painel.');
+   trendMessage(cachedTrends?'Consulta indisponível. Exibindo a última leitura.':'Consulta indisponível. Consulte a Europe PMC pelo link do painel.');
   }
  }
  const remaining=cachedTrends?cachedTrends.time+refreshInterval-Date.now():0;
@@ -572,7 +563,7 @@ async function updateTrends(){
  }
 }
 try{
- const saved=JSON.parse(localStorage.getItem('office-blue-trends-week-v1'));
+ const saved=JSON.parse(localStorage.getItem('office-dental-research-v1'));
  if(Number.isFinite(saved?.time) && Array.isArray(saved.items))cachedTrends=saved;
 }catch{}
 radarOpen.onclick=()=>{if(monitorProgress===0)focusMonitor(true)};
